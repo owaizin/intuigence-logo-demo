@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntuigenceAI - Logo Animation Demo</title>
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  <style>
+    /* ========================================
+       CSS Custom Properties (Brand Colors)
+       ======================================== */
+    :root {
+      --intuigence-orange: #FF4F17;
+      --accent-orange: #FF8055;
+      --light-orange: #FFC2A8;
+      --graphite-black: #16151A;
+      --cream: #FFF3E6;
+      --midnight-grey: #2E2E37;
+      --text-muted: #B6B3BA;
+
+      --bg-primary: #FAFAFA;
+      --bg-sidebar: #F5F3F0;
+      --bg-card: #FFFFFF;
+      --bg-input: #F5F3F0;
+      --text-primary: #16151A;
+      --text-secondary: #6B6B6B;
+      --border-color: #E8E5E0;
+      --logo-fill: #FF4F17;
+      --loader-size: 84px;
+      --loader-icon-size: 63px;
+
+      --animation-speed: 1;
+    }
+
+    /* ========================================
+       Reset & Base
+       ======================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      font-feature-settings: 'liga' 1, 'calt' 1; /* fix for Chrome */
+    }
+    @supports (font-variation-settings: normal) {
+      :root { font-family: InterVariable, sans-serif; }
+    }
+
+    body {
+      font-family: Inter, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ========================================
+       Layout
+       ======================================== */
+    .app {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-brand svg { width: 28px; height: 28px; }
+
+    .sidebar-brand span {
+      font-family: Inter, sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .sidebar-section {
+      margin-top: 24px;
+    }
+
+    .sidebar-section h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .sidebar-triggers {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trigger-btn {
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      line-height: 1.4;
+    }
+
+    .trigger-btn:hover {
+      background: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .trigger-btn.active {
+      background: var(--intuigence-orange);
+      color: white;
+    }
+
+    .trigger-btn .trigger-tag {
+      display: inline-block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .tag-conversational { background: rgba(255, 79, 23, 0.12); color: var(--intuigence-orange); }
+    .tag-active { background: rgba(255, 128, 85, 0.15); color: #CC5522; }
+    .tag-hero { background: rgba(255, 194, 168, 0.3); color: #AA4411; }
+    .tag-ambient { background: rgba(107, 107, 107, 0.1); color: #888; }
+    .tag-transition { background: rgba(255, 79, 23, 0.08); color: #CC5522; }
+
+    /* Main Chat Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .topbar-title {
+      font-family: Inter, sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .control-group label { font-weight: 500; }
+
+    .speed-slider {
+      width: 80px;
+      accent-color: var(--intuigence-orange);
+    }
+
+    .variant-select {
+      padding: 4px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    /* Chat Messages Area */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      background: #FFFFFF;
+    }
+
+    .chat-area::-webkit-scrollbar { width: 6px; }
+    .chat-area::-webkit-scrollbar-track { background: transparent; }
+    .chat-area::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+    /* Message Bubbles */
+    .message {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .message-user {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .message-user .bubble {
+      background: var(--bg-input);
+      padding: 12px 18px;
+      border-radius: 18px 18px 4px 18px;
+      font-size: 14px;
+      max-width: 480px;
+      color: var(--text-primary);
+    }
+
+    .message-ai {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .ai-avatar {
+      width: auto;
+      height: auto;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ai-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ai-response {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    .ai-response p { margin-bottom: 12px; }
+    .ai-response p:last-child { margin-bottom: 0; }
+
+    /* ========================================
+       Logo Animation Container
+       ======================================== */
+    .logo-animation-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      padding: 0;
+      width: auto;
+    }
+
+    .logo-wrapper {
+      position: relative;
+      width: var(--loader-size);
+      height: var(--loader-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrapper svg {
+      width: var(--loader-icon-size);
+      height: var(--loader-icon-size);
+      position: relative;
+      z-index: 2;
+      will-change: transform, opacity;
+      transform: translateZ(0);
+    }
+
+    .logo-wrapper svg path,
+    .logo-wrapper svg g { transition: fill 0.3s ease; }
+
+    /* Wave rings container */
+    .wave-rings {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wave-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-orange);
+      opacity: 0;
+      will-change: transform, opacity;
+      transform: translateZ(0);
+    }
+
+    /* Video animation */
+    .logo-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: 0;
+      mix-blend-mode: normal;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .logo-video.is-ready { opacity: 1; }
+
+    /* Hide SVG when video is active */
+    .has-video svg { display: none; }
+    .has-video .wave-rings { display: none; }
+
+    /* Status message */
+    .status-message {
+      font-size: 13px;
+      color: var(--midnight-grey);
+      font-weight: 500;
+      line-height: 1.35;
+      min-height: 0;
+      max-width: 240px;
+      text-align: left;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      transition: opacity 0.3s ease;
+    }
+
+    .status-message.fading { opacity: 0; }
+    .status-message:empty { display: none; }
+
+    /* ========================================
+       ANIMATION: AMBIENT
+       ======================================== */
+    .variant-ambient .logo-wrapper svg {
+      animation: ambient-pulse calc(2400ms * var(--animation-speed)) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .variant-ambient .wave-ring {
+      animation: ambient-wave calc(2400ms * var(--animation-speed)) ease-out infinite;
+      border-color: rgba(255, 128, 85, 0.2);
+    }
+    .variant-ambient .wave-ring:nth-child(2) { animation-delay: calc(800ms * var(--animation-speed)); }
+    .variant-ambient .wave-ring:nth-child(3) { animation-delay: calc(1600ms * var(--animation-speed)); }
+
+    @keyframes ambient-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.02); opacity: 0.95; }
+    }
+
+    @keyframes ambient-wave {
+      0% { transform: scale(1); opacity: 0; }
+      20% { opacity: 0.2; }
+      100% { transform: scale(20); opacity: 0; }
+    }
+
+    /* ========================================
+       ANIMATION: ACTIVE
+       ======================================== */
+    .variant-active .logo-wrapper svg {
+      animation: active-pulse calc(1800ms * var(--animation-speed)) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 128, 85, 0.4));
+    }
+
+    .variant-active .wave-ring {
+      animation: active-wave calc(1800ms * var(--animation-speed)) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      border-color: rgba(255, 128, 85, 0.6);
+      border-width: 2px;
+    }
+    .variant-active .wave-ring:nth-child(2) { animation-delay: calc(450ms * var(--animation-speed)); }
+    .variant-active .wave-ring:nth-child(3) { animation-delay: calc(900ms * var(--animation-speed)); }
+    .variant-active .wave-ring:nth-child(4) { animation-delay: calc(1350ms * var(--animation-speed)); }
+
+    @keyframes active-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: 0.85; }
+    }
+
+    @keyframes active-wave {
+      0% { transform: scale(2); opacity: 0; }
+      15% { opacity: 0.6; }
+      100% { transform: scale(18); opacity: 0; }
+    }
+
+    /* ========================================
+       ANIMATION: CONVERSATIONAL
+       ======================================== */
+    .variant-conversational .logo-wrapper svg {
+      animation: conv-breathe calc(2200ms * var(--animation-speed)) ease-in-out infinite;
+    }
+
+    .variant-conversational .wave-ring {
+      animation: conv-wave calc(1800ms * var(--animation-speed)) ease-out infinite;
+      border-color: rgba(255, 128, 85, 0.5);
+      border-width: 1.8px;
+    }
+    .variant-conversational .wave-ring:nth-child(1) { animation-duration: calc(1600ms * var(--animation-speed)); }
+    .variant-conversational .wave-ring:nth-child(2) { animation-delay: calc(250ms * var(--animation-speed)); animation-duration: calc(1800ms * var(--animation-speed)); }
+    .variant-conversational .wave-ring:nth-child(3) { animation-delay: calc(500ms * var(--animation-speed)); animation-duration: calc(2000ms * var(--animation-speed)); }
+    .variant-conversational .wave-ring:nth-child(4) { animation-delay: calc(1200ms * var(--animation-speed)); animation-duration: calc(1400ms * var(--animation-speed)); }
+
+    @keyframes conv-breathe {
+      0%   { transform: scale(1) translate(0, 0); opacity: 1; }
+      25%  { transform: scale(1.04) translate(0.3px, -0.2px); opacity: 0.92; }
+      45%  { transform: scale(0.98) translate(-0.2px, 0.3px); opacity: 0.96; }
+      70%  { transform: scale(1.02) translate(0.1px, 0.1px); opacity: 0.94; }
+      100% { transform: scale(1) translate(0, 0); opacity: 1; }
+    }
+
+    @keyframes conv-wave {
+      0% { transform: scale(1.5); opacity: 0; }
+      10% { opacity: 0.5; }
+      100% { transform: scale(16); opacity: 0; }
+    }
+
+    /* Double-pulse personality tic */
+    .variant-conversational.double-pulse .logo-wrapper svg {
+      animation: conv-double-pulse 800ms ease-in-out;
+    }
+
+    @keyframes conv-double-pulse {
+      0%   { transform: scale(1); }
+      20%  { transform: scale(1.08); }
+      40%  { transform: scale(1); }
+      60%  { transform: scale(1.06); }
+      80%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    /* ========================================
+       ANIMATION: HERO
+       ======================================== */
+    .variant-hero .logo-wrapper {
+      width: calc(var(--loader-size) * 1.35);
+      height: calc(var(--loader-size) * 1.35);
+    }
+
+    .variant-hero .logo-wrapper svg {
+      width: calc(var(--loader-icon-size) * 1.3);
+      height: calc(var(--loader-icon-size) * 1.3);
+      animation: hero-pulse calc(3200ms * var(--animation-speed)) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      filter: drop-shadow(0 0 16px rgba(255, 128, 85, 0.5));
+    }
+
+    .variant-hero .wave-ring {
+      animation: hero-wave calc(3200ms * var(--animation-speed)) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      border-width: 2.5px;
+      border-image: linear-gradient(135deg, rgba(255, 128, 85, 0.75), rgba(255, 194, 168, 0.75)) 1;
+      border-color: rgba(255, 128, 85, 0.75);
+    }
+    .variant-hero .wave-ring:nth-child(2) { animation-delay: calc(533ms * var(--animation-speed)); }
+    .variant-hero .wave-ring:nth-child(3) { animation-delay: calc(1066ms * var(--animation-speed)); }
+    .variant-hero .wave-ring:nth-child(4) { animation-delay: calc(1599ms * var(--animation-speed)); }
+
+    @keyframes hero-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 16px rgba(255, 128, 85, 0.5)); }
+      50% { transform: scale(1.12); opacity: 0.8; filter: drop-shadow(0 0 24px rgba(255, 128, 85, 0.7)); }
+    }
+
+    @keyframes hero-wave {
+      0% { transform: scale(1); opacity: 0; }
+      10% { opacity: 0.75; }
+      100% { transform: scale(12); opacity: 0; }
+    }
+
+    /* Hero particles */
+    .hero-particles {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--light-orange);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      animation: hero-orbit calc(2400ms * var(--animation-speed)) linear infinite;
+    }
+
+    @keyframes hero-orbit {
+      0% { opacity: 0; transform: rotate(0deg) translateX(30px) scale(0.5); }
+      25% { opacity: 0.8; }
+      75% { opacity: 0.8; }
+      100% { opacity: 0; transform: rotate(360deg) translateX(30px) scale(0.5); }
+    }
+
+    /* ========================================
+       ANIMATION: IDLE (no animation)
+       ======================================== */
+    .variant-idle .logo-wrapper {
+      width: 40px;
+      height: 40px;
+    }
+
+    .variant-idle .logo-wrapper svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .variant-idle .wave-ring { display: none; }
+
+    /* ========================================
+       Streaming text effect
+       ======================================== */
+    .streaming-text .word {
+      opacity: 0;
+      display: inline;
+    }
+
+    .streaming-text .word.visible {
+      opacity: 1;
+      animation: word-appear 0.15s ease-out;
+    }
+
+    @keyframes word-appear {
+      from { opacity: 0; filter: blur(2px); }
+      to { opacity: 1; filter: blur(0); }
+    }
+
+    /* ========================================
+       Welcome / Empty State
+       ======================================== */
+    .welcome-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+      gap: 24px;
+      padding: 40px;
+    }
+
+    .welcome-logo {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .welcome-logo svg {
+      width: 56px;
+      height: 56px;
+      animation: ambient-pulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .welcome-title {
+      font-family: Inter, sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .welcome-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 400px;
+    }
+
+    /* Input bar (bottom) */
+    .input-bar {
+      padding: 16px 24px 24px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .input-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-field {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus { border-color: var(--accent-orange); }
+
+    .input-field::placeholder { color: var(--text-muted); }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 10px;
+      background: var(--intuigence-orange);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { background: #E84510; }
+
+    .send-btn svg { width: 18px; height: 18px; }
+
+    /* Stop button (replaces send during streaming) */
+    .stop-btn {
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .stop-btn:hover {
+      border-color: var(--intuigence-orange);
+      color: var(--intuigence-orange);
+      background: rgba(255, 79, 23, 0.04);
+    }
+
+    .stop-btn .stop-icon {
+      width: 14px;
+      height: 14px;
+      background: currentColor;
+      border-radius: 2px;
+    }
+
+    .input-wrapper.is-streaming .send-btn { display: none; }
+    .input-wrapper.is-streaming .stop-btn { display: flex; }
+
+    /* Reset button in sidebar */
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .reset-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: transparent;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      background: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .reset-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ========================================
+       Standalone Variant Demo
+       ======================================== */
+    .variant-demo {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+    }
+
+    .variant-demo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .variant-demo-header h3 {
+      font-family: Inter, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .variant-badge {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .variant-demo-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 0;
+    }
+
+    /* ========================================
+       Reduced Motion
+       ======================================== */
+    @media (prefers-reduced-motion: reduce) {
+      .wave-ring { display: none !important; }
+      .hero-particle { display: none !important; }
+
+      .variant-ambient .logo-wrapper svg,
+      .variant-active .logo-wrapper svg,
+      .variant-conversational .logo-wrapper svg,
+      .variant-hero .logo-wrapper svg {
+        animation: reduced-pulse 3000ms ease-in-out infinite !important;
+        filter: none !important;
+      }
+
+      @keyframes reduced-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.95; }
+      }
+    }
+
+    /* ========================================
+       Responsive
+       ======================================== */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .chat-area { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ======== Sidebar ======== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <svg viewBox="0 0 194 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M95 61.9461C92.345 79.4234 78.5723 93.1025 61.113 95.5028C59.1507 95.7731 59.1507 98.6266 61.113 98.8969C77.4458 101.142 90.5524 113.258 94.349 129.121C94.8755 131.319 95 133.589 95 135.85V144C68.431 143.768 44.5888 138.347 27.3996 129.852C9.59658 121.054 0 109.575 0 97.9995C0 86.4256 9.59685 74.9467 27.3996 66.1485C44.5888 57.6535 68.431 52.2323 95 52V61.9461Z" fill="#FF4F17"/>
+          <path d="M99 52C125.57 52.2317 149.413 57.653 166.602 66.1485C184.404 74.9467 194 86.4256 194 97.9995C194 109.575 184.404 121.054 166.602 129.852C149.413 138.348 125.57 143.768 99 144V134.511C99 133.161 99.0851 131.808 99.3537 130.486C102.708 113.957 116.092 101.206 132.89 98.8969C134.851 98.6266 134.851 95.7731 132.89 95.5028C115.421 93.1007 101.644 79.4079 99 61.9163V52Z" fill="#FF4F17"/>
+          <g opacity="0.7">
+            <path d="M174.652 129.661C175.744 129.018 177.083 128.763 178.248 129.265C181.625 130.719 182.457 133.526 181.785 137.13L181.734 137.38C179.337 148.341 170.133 157.983 156.572 165.088C141.075 173.208 120.438 177.765 99 178V147.199C115.148 147.066 130.372 145.095 143.818 141.698C144.995 141.401 146.159 141.093 147.307 140.775C153.059 139.179 158.457 137.315 163.426 135.22C166.739 133.824 169.862 132.325 172.773 130.732C173.616 130.271 173.847 130.137 174.652 129.661Z" fill="#FF4F17"/>
+            <path d="M16.2266 129.593C17.5795 128.654 19.3716 128.925 20.8023 129.743C21.1043 129.916 21.4078 130.088 21.7137 130.258C22.3235 130.597 22.9431 130.931 23.5716 131.262C25.6696 132.366 27.8709 133.424 30.1677 134.43C30.8181 134.715 31.4769 134.996 32.1425 135.273C36.9514 137.273 42.1519 139.059 47.6802 140.598C51.9785 141.794 56.4755 142.84 61.1405 143.724C71.9764 145.776 83.7212 146.946 96 147.052V178C74.5487 177.754 53.9031 173.176 38.3961 165.027C24.8092 157.888 15.5863 148.2 13.1847 137.187C12.4622 133.873 13.9393 131.179 16.2266 129.593Z" fill="#FF4F17"/>
+          </g>
+          <g opacity="0.7">
+            <path d="M20.3468 64.3383C19.2554 64.9825 17.9175 65.2367 16.7518 64.7349C13.3752 63.2814 12.5423 60.4736 13.215 56.8705L13.2656 56.6202C15.6625 45.6595 24.8676 36.0171 38.4281 28.9115C53.9243 20.7919 74.5616 16.2352 96 16V46.8013C79.8518 46.934 64.6278 48.9052 51.182 52.3017C50.0052 52.5989 48.8415 52.9068 47.6924 53.2256C41.9403 54.8218 36.5434 56.6847 31.5744 58.7794C28.2615 60.176 25.138 61.6757 22.2264 63.2682C21.3846 63.7286 21.1529 63.8627 20.3468 64.3383Z" fill="#FF4F17"/>
+            <path d="M178.774 64.4075C177.42 65.3456 175.628 65.0746 174.197 64.2571C173.896 64.085 173.592 63.912 173.287 63.742C172.677 63.403 172.057 63.0683 171.429 62.7376C169.33 61.6336 167.129 60.5763 164.832 59.5697C164.182 59.2846 163.523 59.0039 162.858 58.727C158.048 56.7264 152.848 54.9409 147.32 53.4025C143.021 52.2064 138.524 51.1597 133.86 50.2761C123.024 48.2237 111.279 47.0544 99 46.9483V16C120.452 16.2467 141.097 20.8239 156.604 28.9722C170.191 36.1118 179.414 45.8002 181.815 56.8133C182.538 60.1271 181.061 62.8214 178.774 64.4075Z" fill="#FF4F17"/>
+          </g>
+          <g opacity="0.3">
+            <path d="M36.1614 169.451C36.3071 169.018 36.8233 168.888 37.2285 169.1C37.3228 169.15 37.3859 169.183 37.3903 169.185C53.1761 177.343 73.7771 181.831 95 182.072V195C79.3209 194.823 64.3647 191.876 53.2476 186.754C44.2527 182.61 38.3488 177.307 36.2191 171.608C35.9343 170.845 35.9402 170.109 36.1614 169.451Z" fill="#FF4F17"/>
+            <path d="M156.053 170.178C156.931 169.752 158.068 170.107 157.997 171.058C157.974 171.361 157.905 171.673 157.784 171.989C155.636 177.598 149.678 182.816 140.601 186.895C129.508 191.879 114.628 194.768 99 195V182.286C119.928 182.064 140.262 177.854 156.053 170.178Z" fill="#FF4F17"/>
+          </g>
+          <g opacity="0.3">
+            <path d="M157.838 25.5496C157.692 25.9826 157.177 26.1124 156.772 25.8997C156.677 25.8502 156.614 25.8171 156.61 25.8148C140.824 17.6565 120.223 13.169 99 12.928V0C114.68 0.177 129.636 3.124 140.753 8.246C149.747 12.39 155.651 17.693 157.781 23.393C158.065 24.155 158.06 24.892 157.838 25.5496Z" fill="#FF4F17"/>
+            <path d="M37.9472 24.8214C37.07 25.2477 35.9329 24.8937 36.0031 23.9424C36.0255 23.6391 36.0947 23.3274 36.2158 23.0111C38.3649 17.402 44.3226 12.1837 53.399 8.10523C64.4917 3.12086 79.3721 0.232 95 0V12.7147C74.0725 12.9359 53.7388 17.1464 37.9472 24.8214Z" fill="#FF4F17"/>
+          </g>
+        </svg>
+        <span>IntuigenceAI</span>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Sample Triggers</h3>
+        <div class="sidebar-triggers">
+          <button class="trigger-btn" data-trigger="turbine-failure">
+            What caused the turbine failure?
+            <span class="trigger-tag tag-transition">transition</span>
+          </button>
+          <button class="trigger-btn" data-trigger="sensor-import">
+            Import sensor data (47K readings)
+            <span class="trigger-tag tag-active">active</span>
+          </button>
+          <button class="trigger-btn" data-trigger="equipment-check">
+            How's my equipment performing?
+            <span class="trigger-tag tag-conversational">conv</span>
+          </button>
+          <button class="trigger-btn" data-trigger="maintenance-report">
+            Generate maintenance report
+            <span class="trigger-tag tag-active">active</span>
+          </button>
+          <button class="trigger-btn" data-trigger="inventory-optimize">
+            Optimize inventory (long task)
+            <span class="trigger-tag tag-active">active 8s+</span>
+          </button>
+          <button class="trigger-btn" data-trigger="hero-demo">
+            Landing page hero
+            <span class="trigger-tag tag-hero">hero</span>
+          </button>
+          <button class="trigger-btn" data-trigger="ambient-demo">
+            Dashboard idle
+            <span class="trigger-tag tag-ambient">ambient</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="reset-btn" id="resetBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          Reset conversation
+        </button>
+      </div>
+    </aside>
+
+    <!-- ======== Main Area ======== -->
+    <main class="main">
+      <!-- Top bar -->
+      <div class="topbar">
+        <span class="topbar-title">Animation Demo</span>
+        <div class="controls">
+          <div class="control-group">
+            <label>Manual variant:</label>
+            <select class="variant-select" id="variantSelect">
+              <option value="">Auto (from trigger)</option>
+              <option value="ambient">Ambient</option>
+              <option value="active">Active</option>
+              <option value="conversational">Conversational</option>
+              <option value="hero">Hero</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Animation set:</label>
+            <select class="variant-select" id="animSetSelect">
+              <option value="1">Option 1</option>
+              <option value="2">Option 2</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Speed:</label>
+            <input type="range" class="speed-slider" id="speedSlider" min="0.25" max="3" step="0.25" value="1">
+            <span id="speedLabel">1x</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat area -->
+      <div class="chat-area" id="chatArea">
+        <div class="welcome-state" id="welcomeState">
+          <div class="welcome-logo">
+            <svg viewBox="0 0 194 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M95 61.9461C92.345 79.4234 78.5723 93.1025 61.113 95.5028C59.1507 95.7731 59.1507 98.6266 61.113 98.8969C77.4458 101.142 90.5524 113.258 94.349 129.121C94.8755 131.319 95 133.589 95 135.85V144C68.431 143.768 44.5888 138.347 27.3996 129.852C9.59658 121.054 0 109.575 0 97.9995C0 86.4256 9.59685 74.9467 27.3996 66.1485C44.5888 57.6535 68.431 52.2323 95 52V61.9461Z" fill="#FF4F17"/>
+              <path d="M99 52C125.57 52.2317 149.413 57.653 166.602 66.1485C184.404 74.9467 194 86.4256 194 97.9995C194 109.575 184.404 121.054 166.602 129.852C149.413 138.348 125.57 143.768 99 144V134.511C99 133.161 99.0851 131.808 99.3537 130.486C102.708 113.957 116.092 101.206 132.89 98.8969C134.851 98.6266 134.851 95.7731 132.89 95.5028C115.421 93.1007 101.644 79.4079 99 61.9163V52Z" fill="#FF4F17"/>
+            </svg>
+          </div>
+          <h2 class="welcome-title">IntuigenceAI Animation System</h2>
+          <p class="welcome-sub">Click a sample trigger on the left to see different animation states in action, or type your own question below.</p>
+        </div>
+      </div>
+
+      <!-- Input bar -->
+      <div class="input-bar">
+        <div class="input-wrapper">
+          <input type="text" class="input-field" id="inputField" placeholder="Ask IntuigenceAI something...">
+          <button class="send-btn" id="sendBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+          <button class="stop-btn" id="stopBtn" title="Stop generating">
+            <div class="stop-icon"></div>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ====================================================
+    // IntuigenceAI Logo Animation Demo - Core Logic
+    // ====================================================
+
+    const LOGO_SVG = `<svg viewBox="0 0 194 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M95 61.9461C92.345 79.4234 78.5723 93.1025 61.113 95.5028C59.1507 95.7731 59.1507 98.6266 61.113 98.8969C77.4458 101.142 90.5524 113.258 94.349 129.121C94.8755 131.319 95 133.589 95 135.85V144C68.431 143.768 44.5888 138.347 27.3996 129.852C9.59658 121.054 0 109.575 0 97.9995C0 86.4256 9.59685 74.9467 27.3996 66.1485C44.5888 57.6535 68.431 52.2323 95 52V61.9461Z" fill="currentColor"/>
+      <path d="M99 52C125.57 52.2317 149.413 57.653 166.602 66.1485C184.404 74.9467 194 86.4256 194 97.9995C194 109.575 184.404 121.054 166.602 129.852C149.413 138.348 125.57 143.768 99 144V134.511C99 133.161 99.0851 131.808 99.3537 130.486C102.708 113.957 116.092 101.206 132.89 98.8969C134.851 98.6266 134.851 95.7731 132.89 95.5028C115.421 93.1007 101.644 79.4079 99 61.9163V52Z" fill="currentColor"/>
+      <g opacity="0.7">
+        <path d="M174.652 129.661C175.744 129.018 177.083 128.763 178.248 129.265C181.625 130.719 182.457 133.526 181.785 137.13L181.734 137.38C179.337 148.341 170.133 157.983 156.572 165.088C141.075 173.208 120.438 177.765 99 178V147.199C115.148 147.066 130.372 145.095 143.818 141.698C144.995 141.401 146.159 141.093 147.307 140.775C153.059 139.179 158.457 137.315 163.426 135.22C166.739 133.824 169.862 132.325 172.773 130.732C173.616 130.271 173.847 130.137 174.652 129.661Z" fill="currentColor"/>
+        <path d="M16.2266 129.593C17.5795 128.654 19.3716 128.925 20.8023 129.743C21.1043 129.916 21.4078 130.088 21.7137 130.258C22.3235 130.597 22.9431 130.931 23.5716 131.262C25.6696 132.366 27.8709 133.424 30.1677 134.43C30.8181 134.715 31.4769 134.996 32.1425 135.273C36.9514 137.273 42.1519 139.059 47.6802 140.598C51.9785 141.794 56.4755 142.84 61.1405 143.724C71.9764 145.776 83.7212 146.946 96 147.052V178C74.5487 177.754 53.9031 173.176 38.3961 165.027C24.8092 157.888 15.5863 148.2 13.1847 137.187C12.4622 133.873 13.9393 131.179 16.2266 129.593Z" fill="currentColor"/>
+      </g>
+      <g opacity="0.7">
+        <path d="M20.3468 64.3383C19.2554 64.9825 17.9175 65.2367 16.7518 64.7349C13.3752 63.2814 12.5423 60.4736 13.215 56.8705L13.2656 56.6202C15.6625 45.6595 24.8676 36.0171 38.4281 28.9115C53.9243 20.7919 74.5616 16.2352 96 16V46.8013C79.8518 46.934 64.6278 48.9052 51.182 52.3017C50.0052 52.5989 48.8415 52.9068 47.6924 53.2256C41.9403 54.8218 36.5434 56.6847 31.5744 58.7794C28.2615 60.176 25.138 61.6757 22.2264 63.2682C21.3846 63.7286 21.1529 63.8627 20.3468 64.3383Z" fill="currentColor"/>
+        <path d="M178.774 64.4075C177.42 65.3456 175.628 65.0746 174.197 64.2571C173.896 64.085 173.592 63.912 173.287 63.742C172.677 63.403 172.057 63.0683 171.429 62.7376C169.33 61.6336 167.129 60.5763 164.832 59.5697C164.182 59.2846 163.523 59.0039 162.858 58.727C158.048 56.7264 152.848 54.9409 147.32 53.4025C143.021 52.2064 138.524 51.1597 133.86 50.2761C123.024 48.2237 111.279 47.0544 99 46.9483V16C120.452 16.2467 141.097 20.8239 156.604 28.9722C170.191 36.1118 179.414 45.8002 181.815 56.8133C182.538 60.1271 181.061 62.8214 178.774 64.4075Z" fill="currentColor"/>
+      </g>
+      <g opacity="0.3">
+        <path d="M36.1614 169.451C36.3071 169.018 36.8233 168.888 37.2285 169.1C53.1761 177.343 73.7771 181.831 95 182.072V195C79.3209 194.823 64.3647 191.876 53.2476 186.754C44.2527 182.61 38.3488 177.307 36.2191 171.608C35.9343 170.845 35.9402 170.109 36.1614 169.451Z" fill="currentColor"/>
+        <path d="M156.053 170.178C156.931 169.752 158.068 170.107 157.997 171.058C157.974 171.361 157.905 171.673 157.784 171.989C155.636 177.598 149.678 182.816 140.601 186.895C129.508 191.879 114.628 194.768 99 195V182.286C119.928 182.064 140.262 177.854 156.053 170.178Z" fill="currentColor"/>
+      </g>
+      <g opacity="0.3">
+        <path d="M157.838 25.5496C157.692 25.9826 157.177 26.1124 156.772 25.8997C140.824 17.6565 120.223 13.169 99 12.928V0C114.68 0.177 129.636 3.124 140.753 8.246C149.747 12.39 155.651 17.693 157.781 23.393C158.065 24.155 158.06 24.892 157.838 25.5496Z" fill="currentColor"/>
+        <path d="M37.9472 24.8214C37.07 25.2477 35.9329 24.8937 36.0031 23.9424C36.0255 23.6391 36.0947 23.3274 36.2158 23.0111C38.3649 17.402 44.3226 12.1837 53.399 8.10523C64.4917 3.12086 79.3721 0.232 95 0V12.7147C74.0725 12.9359 53.7388 17.1464 37.9472 24.8214Z" fill="currentColor"/>
+      </g>
+    </svg>`;
+
+    // ====================================================
+    // Message Libraries
+    // ====================================================
+    const MESSAGES = {
+      active: {
+        processing: [
+          "Analyzing 47,832 sensor readings...",
+          "Processing 3 months of operational data...",
+          "Scanning 156 maintenance logs...",
+          "Ingesting real-time telemetry...",
+          "Correlating timestamps across systems...",
+          "Calculating failure probabilities...",
+          "Running predictive models...",
+          "Identifying anomalies in production data...",
+          "Cross-referencing historical incidents...",
+          "Detecting degradation patterns..."
+        ],
+        longWait: [
+          "Still working... complex analysis in progress",
+          "Deep analysis taking longer than usual",
+          "This is a thorough one... almost there",
+          "Quality analysis takes time... still processing"
+        ]
+      },
+      conversational: {
+        thinking: [
+          "Pondering the possibilities...",
+          "Thinking this through...",
+          "Considering your question...",
+          "Gathering thoughts...",
+          "Consulting my intuition...",
+          "Consulting with electrons...",
+          "Asking the algorithms nicely...",
+          "Translating robot to human...",
+          "Calibrating intuition engines...",
+          "Connecting dots across dimensions...",
+          "Reading between the data lines...",
+          "Playing detective with your data...",
+          "Checking under the hood...",
+          "Rummaging through data drawers..."
+        ],
+        longWait: [
+          "Still thinking... (quality takes time)",
+          "This one's a thinker...",
+          "Good question \u2014 deserves a good answer...",
+          "Diving deep on this one..."
+        ]
+      }
+    };
+
+    // ====================================================
+    // Trigger Scenarios
+    // ====================================================
+    const SCENARIOS = {
+      'turbine-failure': {
+        question: "What caused the turbine failure?",
+        steps: [
+          { variant: 'conversational', messages: ["Pondering the possibilities...", "Investigating the incident..."], duration: 2500 },
+          { variant: 'active', messages: ["Analyzing 12,000 records...", "Tracing root cause indicators...", "Mapping failure correlations..."], duration: 4000 },
+          { variant: 'conversational', messages: ["Connecting the dots...", "Piecing together the timeline..."], duration: 2000 },
+        ],
+        response: "Based on analysis of 12,847 sensor readings and 23 maintenance logs, the turbine failure was caused by a cascade of three factors:\n\n**1. Bearing degradation** \u2014 Vibration signatures showed progressive misalignment starting 6 weeks before failure. The pattern matches classic inner-race spalling.\n\n**2. Lubrication gap** \u2014 Oil analysis from the last 3 maintenance cycles shows increasing ferrous particle counts (12 ppm \u2192 38 ppm \u2192 67 ppm), indicating accelerated wear that wasn't flagged.\n\n**3. Thermal stress** \u2014 Ambient temperature spikes during the July production surge pushed operating temps 8\u00b0C above optimal for 72 continuous hours.\n\nThe combination of these three factors reduced the expected bearing life from 18 months to approximately 11 weeks. I recommend implementing continuous vibration monitoring with threshold alerts at 15 ppm ferrous particles."
+      },
+      'sensor-import': {
+        question: "Import sensor data (47K readings)",
+        steps: [
+          { variant: 'active', messages: ["Ingesting real-time telemetry...", "Processing 47,832 sensor readings...", "Parsing 12 data sources...", "Correlating timestamps across systems...", "Validating data integrity..."], duration: 6000 },
+        ],
+        response: "Import complete. Successfully processed **47,832 sensor readings** across 12 data sources.\n\n\u2022 Temperature sensors: 12,441 readings \u2014 3 anomalies flagged\n\u2022 Vibration sensors: 8,927 readings \u2014 all within tolerance\n\u2022 Pressure transducers: 15,203 readings \u2014 1 outlier detected\n\u2022 Flow meters: 11,261 readings \u2014 nominal\n\nData coverage: 99.7% (14 readings dropped due to timestamp conflicts). All data is now available for analysis."
+      },
+      'equipment-check': {
+        question: "How's my equipment performing?",
+        steps: [
+          { variant: 'conversational', messages: ["Checking under the hood...", "Weighing your options...", "Reviewing performance metrics..."], duration: 3000 },
+        ],
+        response: "Here's your fleet performance summary for the last 30 days:\n\n**Overall Equipment Effectiveness: 87.3%** (up 2.1% from last month)\n\n\u2022 **Turbine A-04** \u2014 Running smoothly. Next maintenance in 12 days.\n\u2022 **Compressor C-12** \u2014 \u26a0\ufe0f Vibration trending upward. Monitor closely.\n\u2022 **Pump Station P-07** \u2014 Peak performance. Oil analysis clean.\n\u2022 **Generator G-01** \u2014 Minor efficiency dip (92% \u2192 89%). Likely filter-related.\n\nNo critical alerts. One watch item on C-12 that I'd recommend inspecting during the next planned shutdown."
+      },
+      'maintenance-report': {
+        question: "Generate maintenance report",
+        steps: [
+          { variant: 'active', messages: ["Scanning maintenance logs...", "Analyzing corrosion patterns across 12 units...", "Computing optimal maintenance schedule...", "Evaluating equipment performance metrics..."], duration: 5000 },
+        ],
+        response: "Predictive Maintenance Report generated for Q1 2026.\n\n**Priority Actions:**\n1. **Bearing replacement** \u2014 Turbine A-04, scheduled window: Feb 28 - Mar 2\n2. **Lubrication service** \u2014 Compressor fleet (C-08, C-12, C-15), next 2 weeks\n3. **Filter changeout** \u2014 Generator G-01, recommend this week\n\n**Projected Savings:** $247K in avoided unplanned downtime by addressing these 3 items proactively.\n\n**Confidence Level:** 94% (based on 18 months of historical failure data)\n\nFull report with cost breakdowns is ready for download."
+      },
+      'inventory-optimize': {
+        question: "Optimize inventory across warehouses",
+        steps: [
+          { variant: 'active', messages: [
+            "Optimizing inventory across 8 warehouses...",
+            "Analyzing supplier performance data...",
+            "Forecasting demand for Q2...",
+            "Calculating optimal reorder points...",
+            "Cross-referencing lead times...",
+          ], duration: 5000 },
+          { variant: 'active', messages: [
+            "Still working... complex analysis in progress",
+            "Deep analysis taking longer than usual",
+            "Running Monte Carlo simulations...",
+          ], duration: 4000 },
+        ],
+        response: "Inventory optimization complete across all 8 warehouse locations.\n\n**Key Recommendations:**\n\n1. **Consolidate slow-moving parts** from Warehouses 3 & 7 to central hub \u2014 saves $18K/month in carrying costs\n2. **Increase safety stock** for critical bearings (SKU-4420, SKU-4421) \u2014 current 2-week buffer insufficient given 45-day lead time volatility\n3. **Switch suppliers** for hydraulic filters \u2014 Supplier B offers 12% cost reduction with equivalent quality metrics\n\n**Projected Annual Savings: $412K**\n\u2022 Carrying cost reduction: $216K\n\u2022 Bulk purchasing: $128K  \n\u2022 Reduced expediting fees: $68K\n\nImplementation timeline: 6-8 weeks for full rollout."
+      },
+      'hero-demo': {
+        question: null, // No user message
+        steps: [
+          { variant: 'hero', messages: [], duration: 999999 }, // loops forever
+        ],
+        response: null,
+        isStandalone: true,
+        standaloneName: "Hero Animation",
+      },
+      'ambient-demo': {
+        question: null,
+        steps: [
+          { variant: 'ambient', messages: [], duration: 999999 },
+        ],
+        response: null,
+        isStandalone: true,
+        standaloneName: "Ambient Animation",
+      }
+    };
+
+    // ====================================================
+    // State
+    // ====================================================
+    let currentAnimationTimers = [];
+    let currentScenarioAbort = null;
+    let isRunning = false;
+
+    // ====================================================
+    // DOM Refs
+    // ====================================================
+    const chatArea = document.getElementById('chatArea');
+    const welcomeState = document.getElementById('welcomeState');
+    const inputField = document.getElementById('inputField');
+    const sendBtn = document.getElementById('sendBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedLabel = document.getElementById('speedLabel');
+    const variantSelect = document.getElementById('variantSelect');
+    const animSetSelect = document.getElementById('animSetSelect');
+    const inputWrapper = document.querySelector('.input-wrapper');
+
+    // ====================================================
+    // Utility
+    // ====================================================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function sleep(ms) {
+      return new Promise(r => {
+        const id = setTimeout(r, ms);
+        currentAnimationTimers.push(id);
+      });
+    }
+
+    function clearTimers() {
+      currentAnimationTimers.forEach(clearTimeout);
+      currentAnimationTimers = [];
+    }
+
+    function getSpeed() {
+      return parseFloat(speedSlider.value) || 1;
+    }
+
+    function setStreamingState(streaming) {
+      if (streaming) {
+        inputWrapper.classList.add('is-streaming');
+        inputField.placeholder = 'IntuigenceAI is generating...';
+        inputField.disabled = true;
+      } else {
+        inputWrapper.classList.remove('is-streaming');
+        inputField.placeholder = 'Ask IntuigenceAI something...';
+        inputField.disabled = false;
+      }
+    }
+
+    // Active logo container ref for stop functionality
+    let activeLogoContainer = null;
+
+    function stopGeneration() {
+      if (!isRunning) return;
+      clearTimers();
+      isRunning = false;
+      setStreamingState(false);
+
+      // Settle the active logo to idle and clear its message
+      if (activeLogoContainer) {
+        window.setAnimationVariant(activeLogoContainer, 'idle');
+        window.setMessage(activeLogoContainer, '');
+        activeLogoContainer = null;
+      }
+
+      // Deactivate trigger buttons
+      document.querySelectorAll('.trigger-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function resetConversation() {
+      stopGeneration();
+      // Clear all chat messages, restore welcome state
+      chatArea.innerHTML = '';
+      chatArea.appendChild(welcomeState);
+      welcomeState.style.display = '';
+      variantSelect.value = '';
+    }
+
+    // ====================================================
+    // Video file mapping (MP4 animations)
+    // Maps variant names to available MP4 files.
+    // Set to null for variants that should use CSS fallback.
+    // ====================================================
+    // Two animation sets for A/B comparison
+    const VIDEO_SETS = {
+      1: {
+        active:         'animations/active.mp4',
+        conversational: 'animations/conversation.mp4',
+        ambient:        null,
+        hero:           null,
+        idle:           null,
+      },
+      2: {
+        active:         'animations/active2.mp4',
+        conversational: 'animations/conversation2.mp4',
+        ambient:        null,
+        hero:           null,
+        idle:           null,
+      }
+    };
+
+    let currentAnimSet = 1;
+    let VIDEO_MAP = { ...VIDEO_SETS[1] };
+
+    // ====================================================
+    // Create Logo Animation Element
+    // ====================================================
+    function createLogoAnimation(variant = 'idle') {
+      const container = document.createElement('div');
+      container.className = 'logo-animation-container';
+      container.dataset.currentVariant = 'idle';
+      container.dataset.videoToken = '0';
+      container.dataset.desiredVideoSrc = '';
+
+      container.innerHTML = `
+        <div class="logo-wrapper" style="color: var(--intuigence-orange);">
+          ${LOGO_SVG}
+          <div class="wave-rings">
+            <div class="wave-ring"></div>
+            <div class="wave-ring"></div>
+            <div class="wave-ring"></div>
+            <div class="wave-ring"></div>
+          </div>
+          ${variant === 'hero' ? createHeroParticles() : ''}
+        </div>
+        <div class="status-message"></div>
+      `;
+
+      window.setAnimationVariant(container, variant);
+
+      return container;
+    }
+
+    function createHeroParticles() {
+      let html = '<div class="hero-particles">';
+      for (let i = 0; i < 12; i++) {
+        const delay = i * 200;
+        const rotation = i * 30;
+        html += `<div class="hero-particle" style="animation-delay: ${delay}ms; transform: rotate(${rotation}deg) translateX(30px);"></div>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function safePlay(video) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    }
+
+    function createVideoElement(videoSrc) {
+      const video = document.createElement('video');
+      video.className = 'logo-video';
+      video.autoplay = true;
+      video.loop = true;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.setAttribute('playsinline', '');
+      video.dataset.src = videoSrc || '';
+      if (videoSrc) {
+        video.src = videoSrc;
+      }
+
+      return video;
+    }
+
+    function destroyVideo(video) {
+      if (!video) return;
+      video.pause();
+      video.remove();
+    }
+
+    // ====================================================
+    // Set Animation Variant
+    // ====================================================
+    window.setAnimationVariant = function(container, variant) {
+      const prevVariant = container.dataset.currentVariant;
+      container.dataset.currentVariant = variant;
+
+      // Update CSS class for fallback animations
+      if (prevVariant) {
+        container.classList.remove(`variant-${prevVariant}`);
+      }
+      container.classList.add(`variant-${variant}`);
+
+      const wrapper = container.querySelector('.logo-wrapper');
+      const videoSrc = VIDEO_MAP[variant];
+      container.dataset.desiredVideoSrc = videoSrc || '';
+
+      const nextToken = String((parseInt(container.dataset.videoToken || '0', 10) || 0) + 1);
+      container.dataset.videoToken = nextToken;
+      const transitionToken = nextToken;
+
+      const activeVideo = wrapper.querySelector('.logo-video.is-active');
+      const legacyVideo = !activeVideo ? wrapper.querySelector('.logo-video:not(.is-staging)') : null;
+      const currentVideo = activeVideo || legacyVideo;
+      if (legacyVideo) {
+        legacyVideo.classList.add('is-active');
+      }
+
+      wrapper.querySelectorAll('.logo-video.is-staging').forEach(v => destroyVideo(v));
+
+      if (videoSrc) {
+        if (currentVideo && currentVideo.dataset.src === videoSrc && currentVideo.readyState >= 2) {
+          currentVideo.classList.add('is-active', 'is-ready');
+          wrapper.classList.add('has-video');
+          safePlay(currentVideo);
+        } else {
+          if (!currentVideo) {
+            wrapper.classList.remove('has-video');
+          }
+
+          const stagedVideo = createVideoElement(videoSrc);
+          stagedVideo.classList.add('is-staging');
+          wrapper.prepend(stagedVideo);
+
+          let settled = false;
+          const finalizeSwap = () => {
+            if (settled) return;
+            settled = true;
+
+            const staleTransition =
+              container.dataset.videoToken !== transitionToken ||
+              container.dataset.currentVariant !== variant ||
+              container.dataset.desiredVideoSrc !== videoSrc;
+
+            if (staleTransition) {
+              destroyVideo(stagedVideo);
+              return;
+            }
+
+            stagedVideo.classList.remove('is-staging');
+            stagedVideo.classList.add('is-active', 'is-ready');
+            wrapper.classList.add('has-video');
+            safePlay(stagedVideo);
+
+            wrapper.querySelectorAll('.logo-video').forEach(v => {
+              if (v !== stagedVideo) {
+                destroyVideo(v);
+              }
+            });
+          };
+
+          const abortSwap = () => {
+            if (settled) return;
+            settled = true;
+            destroyVideo(stagedVideo);
+            if (!currentVideo) {
+              wrapper.classList.remove('has-video');
+            }
+          };
+
+          stagedVideo.addEventListener('loadeddata', finalizeSwap, { once: true });
+          stagedVideo.addEventListener('canplay', finalizeSwap, { once: true });
+          stagedVideo.addEventListener('error', abortSwap, { once: true });
+          stagedVideo.load();
+        }
+      } else {
+        wrapper.classList.remove('has-video');
+        wrapper.querySelectorAll('.logo-video').forEach(v => destroyVideo(v));
+      }
+
+      // Handle hero particles
+      const existingParticles = wrapper.querySelector('.hero-particles');
+      if (variant === 'hero' && !existingParticles) {
+        wrapper.insertAdjacentHTML('beforeend', createHeroParticles());
+      } else if (variant !== 'hero' && existingParticles) {
+        existingParticles.remove();
+      }
+    };
+
+    // ====================================================
+    // Set Status Message
+    // ====================================================
+    window.setMessage = function(container, text) {
+      const msgEl = container.querySelector('.status-message');
+      if (!msgEl) return;
+
+      if (msgEl._fadeTimeout) {
+        clearTimeout(msgEl._fadeTimeout);
+        msgEl._fadeTimeout = null;
+      }
+
+      if (!text) {
+        msgEl.classList.remove('fading');
+        msgEl.textContent = '';
+        return;
+      }
+
+      msgEl.classList.add('fading');
+      msgEl._fadeTimeout = setTimeout(() => {
+        msgEl.textContent = text;
+        msgEl.classList.remove('fading');
+        msgEl._fadeTimeout = null;
+      }, 200);
+    };
+
+    // ====================================================
+    // Message Rotation
+    // ====================================================
+    function startMessageRotation(container, messages, intervalMs = 2000) {
+      if (!messages || messages.length === 0) return null;
+      const shuffled = shuffle(messages);
+      let idx = 0;
+
+      window.setMessage(container, shuffled[0]);
+
+      const id = setInterval(() => {
+        idx = (idx + 1) % shuffled.length;
+        window.setMessage(container, shuffled[idx]);
+      }, intervalMs / getSpeed());
+
+      currentAnimationTimers.push(id);
+      return id;
+    }
+
+    // ====================================================
+    // Streaming Text
+    // ====================================================
+    async function streamText(element, text) {
+      // Parse markdown-ish bold
+      const html = text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n\u2022 /g, '<br>\u2022 ');
+
+      const paragraphs = html.split('</p><p>');
+
+      for (let i = 0; i < paragraphs.length; i++) {
+        const p = document.createElement('p');
+        p.style.opacity = '0';
+        p.style.transform = 'translateY(4px)';
+        p.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        element.appendChild(p);
+
+        // Split into words, preserving HTML tags
+        const words = paragraphs[i].split(/(\s+)/).filter(w => w.trim());
+        for (let j = 0; j < words.length; j++) {
+          p.innerHTML += (j > 0 ? ' ' : '') + words[j];
+          if (j === 0) {
+            p.style.opacity = '1';
+            p.style.transform = 'translateY(0)';
+          }
+          await sleep(30 / getSpeed());
+        }
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+    }
+
+    // ====================================================
+    // Add Messages to Chat
+    // ====================================================
+    function addUserMessage(text) {
+      const msg = document.createElement('div');
+      msg.className = 'message';
+      msg.innerHTML = `<div class="message-user"><div class="bubble">${text}</div></div>`;
+      chatArea.appendChild(msg);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function createAIMessage() {
+      const msg = document.createElement('div');
+      msg.className = 'message';
+
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'message-ai';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'ai-avatar';
+      const logoAnim = createLogoAnimation('idle');
+      avatar.appendChild(logoAnim);
+
+      const content = document.createElement('div');
+      content.className = 'ai-content';
+
+      const response = document.createElement('div');
+      response.className = 'ai-response';
+
+      content.appendChild(response);
+      aiMsg.appendChild(avatar);
+      aiMsg.appendChild(content);
+      msg.appendChild(aiMsg);
+      chatArea.appendChild(msg);
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      return { container: logoAnim, responseEl: response, messageEl: msg };
+    }
+
+    function createStandaloneDemo(name) {
+      const demo = document.createElement('div');
+      demo.className = 'variant-demo';
+
+      const header = document.createElement('div');
+      header.className = 'variant-demo-header';
+      header.innerHTML = `<h3>${name}</h3><span class="variant-badge" style="background: var(--cream); color: var(--intuigence-orange);">${name.split(' ')[0].toUpperCase()}</span>`;
+
+      const content = document.createElement('div');
+      content.className = 'variant-demo-content';
+
+      demo.appendChild(header);
+      demo.appendChild(content);
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'message';
+      wrapper.appendChild(demo);
+      chatArea.appendChild(wrapper);
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      return content;
+    }
+
+    // ====================================================
+    // Run Scenario
+    // ====================================================
+    async function runScenario(scenarioKey) {
+      if (isRunning) {
+        stopGeneration();
+        await sleep(100);
+      }
+
+      isRunning = true;
+      const scenario = SCENARIOS[scenarioKey];
+      if (!scenario) return;
+
+      // Hide welcome
+      if (welcomeState) welcomeState.style.display = 'none';
+
+      // Highlight trigger button
+      document.querySelectorAll('.trigger-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.querySelector(`[data-trigger="${scenarioKey}"]`);
+      if (btn) btn.classList.add('active');
+
+      // Standalone demos (hero, ambient)
+      if (scenario.isStandalone) {
+        const content = createStandaloneDemo(scenario.standaloneName);
+        const logoAnim = createLogoAnimation(scenario.steps[0].variant);
+        content.appendChild(logoAnim);
+        isRunning = false;
+        return;
+      }
+
+      // Show stop button
+      setStreamingState(true);
+
+      // Chat-based scenario
+      if (scenario.question) {
+        addUserMessage(scenario.question);
+        await sleep(400);
+      }
+
+      const { container, responseEl } = createAIMessage();
+      activeLogoContainer = container;
+
+      // Walk through animation steps
+      for (const step of scenario.steps) {
+        if (!isRunning) break;
+
+        const overrideVariant = variantSelect.value;
+        const variant = overrideVariant || step.variant;
+        window.setAnimationVariant(container, variant);
+
+        if (step.messages && step.messages.length > 0) {
+          startMessageRotation(container, step.messages, 2000);
+        }
+
+        await sleep(step.duration / getSpeed());
+        clearTimers();
+      }
+
+      if (!isRunning) return;
+
+      if (scenario.response) {
+        window.setMessage(container, 'Preparing response...');
+        await streamText(responseEl, scenario.response);
+      }
+      if (!isRunning) return;
+
+      // Complete - settle to static logo after response is fully streamed
+      window.setAnimationVariant(container, 'idle');
+      window.setMessage(container, '');
+
+      activeLogoContainer = null;
+      isRunning = false;
+      setStreamingState(false);
+      document.querySelectorAll('.trigger-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    // ====================================================
+    // Custom question handler
+    // ====================================================
+    async function handleCustomQuestion(text) {
+      if (isRunning) {
+        stopGeneration();
+        await sleep(100);
+      }
+
+      isRunning = true;
+      setStreamingState(true);
+      if (welcomeState) welcomeState.style.display = 'none';
+
+      addUserMessage(text);
+      await sleep(400);
+
+      const { container, responseEl } = createAIMessage();
+      activeLogoContainer = container;
+
+      // Conversational thinking
+      const overrideVariant = variantSelect.value;
+      window.setAnimationVariant(container, overrideVariant || 'conversational');
+      startMessageRotation(container, MESSAGES.conversational.thinking, 2000);
+      await sleep(3000 / getSpeed());
+      clearTimers();
+
+      if (!isRunning) return;
+
+      // Active processing
+      window.setAnimationVariant(container, overrideVariant || 'active');
+      startMessageRotation(container, MESSAGES.active.processing, 2000);
+      await sleep(3000 / getSpeed());
+      clearTimers();
+
+      if (!isRunning) return;
+
+      // Back to conversational
+      window.setAnimationVariant(container, overrideVariant || 'conversational');
+      startMessageRotation(container, ["Synthesizing insights...", "Connecting the dots...", "Almost there..."], 1500);
+      await sleep(2000 / getSpeed());
+      clearTimers();
+
+      if (!isRunning) return;
+
+      window.setMessage(container, 'Preparing response...');
+      await streamText(responseEl, `I've analyzed your question about "${text}" and here's what I found.\n\nThis is a demo response showing the animation state transitions. In production, this would contain the actual AI-generated analysis with specific data points, recommendations, and actionable insights.\n\nThe animation system cycled through: **Conversational** (thinking) \u2192 **Active** (data processing) \u2192 **Conversational** (synthesizing) \u2192 **Complete** (response delivered).`);
+      if (!isRunning) return;
+
+      // Complete - settle to static logo after response is fully streamed
+      window.setAnimationVariant(container, 'idle');
+      window.setMessage(container, '');
+
+      activeLogoContainer = null;
+      isRunning = false;
+      setStreamingState(false);
+    }
+
+    // ====================================================
+    // Event Listeners
+    // ====================================================
+
+    // Trigger buttons
+    document.querySelectorAll('.trigger-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        runScenario(btn.dataset.trigger);
+      });
+    });
+
+    if (stopBtn) {
+      stopBtn.addEventListener('click', () => {
+        stopGeneration();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        resetConversation();
+      });
+    }
+
+    // Send button / Enter key
+    sendBtn.addEventListener('click', () => {
+      const text = inputField.value.trim();
+      if (text) {
+        inputField.value = '';
+        handleCustomQuestion(text);
+      }
+    });
+
+    inputField.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+
+    // Speed slider
+    speedSlider.addEventListener('input', () => {
+      const speed = getSpeed();
+      speedLabel.textContent = speed + 'x';
+      document.documentElement.style.setProperty('--animation-speed', 1 / speed);
+    });
+
+    // Animation set toggle (Option 1 vs Option 2)
+    animSetSelect.addEventListener('change', () => {
+      currentAnimSet = parseInt(animSetSelect.value);
+      VIDEO_MAP = { ...VIDEO_SETS[currentAnimSet] };
+      // Force-refresh all visible video animations
+      document.querySelectorAll('.logo-animation-container').forEach(c => {
+        const variant = c.dataset.currentVariant;
+        if (variant && VIDEO_MAP[variant]) {
+          window.setAnimationVariant(c, variant);
+        }
+      });
+    });
+
+    // Variant override
+    variantSelect.addEventListener('change', () => {
+      // If something is running, the override will apply on next step
+      // If idle, apply to all visible containers
+      if (!isRunning) {
+        const variant = variantSelect.value;
+        if (variant) {
+          document.querySelectorAll('.logo-animation-container').forEach(c => {
+            window.setAnimationVariant(c, variant);
+          });
+        }
+      }
+    });
+
+    // ====================================================
+    // Conversational personality tics (global loop)
+    // ====================================================
+    let globalLoopCount = 0;
+    setInterval(() => {
+      globalLoopCount++;
+      if (globalLoopCount % 8 === 0) {
+        document.querySelectorAll('.variant-conversational').forEach(c => {
+          c.classList.add('double-pulse');
+          setTimeout(() => c.classList.remove('double-pulse'), 800);
+        });
+      }
+    }, 2200);
+
+  </script>
+</body>
+</html>
