@@ -247,8 +247,15 @@
 
     .message-ai {
       display: flex;
-      gap: 12px;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .ai-loader-row {
+      display: flex;
+      align-items: center;
+      min-height: var(--loader-size);
     }
 
     .ai-avatar {
@@ -267,6 +274,7 @@
       font-size: 14px;
       line-height: 1.7;
       color: var(--text-primary);
+      width: 100%;
     }
 
     .ai-response p { margin-bottom: 12px; }
@@ -782,6 +790,48 @@
        ======================================== */
     @media (max-width: 768px) {
       .sidebar { display: none; }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px 16px;
+      }
+      .topbar-title {
+        font-size: 13px;
+      }
+      .controls {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 10px;
+      }
+      .control-group {
+        min-width: 0;
+      }
+      .controls .control-group:nth-child(1),
+      .controls .control-group:nth-child(2) {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .controls .control-group:nth-child(3) {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        column-gap: 8px;
+      }
+      .controls .control-group:nth-child(3) label {
+        white-space: nowrap;
+      }
+      .variant-select {
+        width: 100%;
+        max-width: 100%;
+      }
+      .controls .control-group:nth-child(3) .speed-slider {
+        width: 100%;
+        min-width: 0;
+      }
       .chat-area { padding: 16px; }
     }
   </style>
@@ -1289,15 +1339,11 @@
       wrapper.querySelectorAll('.logo-video.is-staging').forEach(v => destroyVideo(v));
 
       if (videoSrc) {
+        wrapper.classList.add('has-video');
         if (currentVideo && currentVideo.dataset.src === videoSrc && currentVideo.readyState >= 2) {
           currentVideo.classList.add('is-active', 'is-ready');
-          wrapper.classList.add('has-video');
           safePlay(currentVideo);
         } else {
-          if (!currentVideo) {
-            wrapper.classList.remove('has-video');
-          }
-
           const stagedVideo = createVideoElement(videoSrc);
           stagedVideo.classList.add('is-staging');
           wrapper.prepend(stagedVideo);
@@ -1333,9 +1379,7 @@
             if (settled) return;
             settled = true;
             destroyVideo(stagedVideo);
-            if (!currentVideo) {
-              wrapper.classList.remove('has-video');
-            }
+            if (!currentVideo) wrapper.classList.remove('has-video');
           };
 
           stagedVideo.addEventListener('loadeddata', finalizeSwap, { once: true });
@@ -1447,27 +1491,27 @@
       chatArea.scrollTop = chatArea.scrollHeight;
     }
 
-    function createAIMessage() {
+    function createAIMessage(initialVariant = 'idle') {
       const msg = document.createElement('div');
       msg.className = 'message';
 
       const aiMsg = document.createElement('div');
       aiMsg.className = 'message-ai';
 
+      const loaderRow = document.createElement('div');
+      loaderRow.className = 'ai-loader-row';
+
       const avatar = document.createElement('div');
       avatar.className = 'ai-avatar';
-      const logoAnim = createLogoAnimation('idle');
+      const logoAnim = createLogoAnimation(initialVariant);
       avatar.appendChild(logoAnim);
-
-      const content = document.createElement('div');
-      content.className = 'ai-content';
+      loaderRow.appendChild(avatar);
 
       const response = document.createElement('div');
       response.className = 'ai-response';
 
-      content.appendChild(response);
-      aiMsg.appendChild(avatar);
-      aiMsg.appendChild(content);
+      aiMsg.appendChild(loaderRow);
+      aiMsg.appendChild(response);
       msg.appendChild(aiMsg);
       chatArea.appendChild(msg);
       chatArea.scrollTop = chatArea.scrollHeight;
@@ -1537,7 +1581,8 @@
         await sleep(400);
       }
 
-      const { container, responseEl } = createAIMessage();
+      const firstStepVariant = (variantSelect.value || (scenario.steps[0] && scenario.steps[0].variant) || 'idle');
+      const { container, responseEl } = createAIMessage(firstStepVariant);
       activeLogoContainer = container;
 
       // Walk through animation steps
@@ -1559,7 +1604,8 @@
       if (!isRunning) return;
 
       if (scenario.response) {
-        window.setMessage(container, 'Preparing response...');
+        window.setMessage(container, '');
+        await sleep(220 / getSpeed());
         await streamText(responseEl, scenario.response);
       }
       if (!isRunning) return;
@@ -1590,7 +1636,8 @@
       addUserMessage(text);
       await sleep(400);
 
-      const { container, responseEl } = createAIMessage();
+      const initialVariant = variantSelect.value || 'conversational';
+      const { container, responseEl } = createAIMessage(initialVariant);
       activeLogoContainer = container;
 
       // Conversational thinking
@@ -1618,7 +1665,8 @@
 
       if (!isRunning) return;
 
-      window.setMessage(container, 'Preparing response...');
+      window.setMessage(container, '');
+      await sleep(220 / getSpeed());
       await streamText(responseEl, `I've analyzed your question about "${text}" and here's what I found.\n\nThis is a demo response showing the animation state transitions. In production, this would contain the actual AI-generated analysis with specific data points, recommendations, and actionable insights.\n\nThe animation system cycled through: **Conversational** (thinking) \u2192 **Active** (data processing) \u2192 **Conversational** (synthesizing) \u2192 **Complete** (response delivered).`);
       if (!isRunning) return;
 
